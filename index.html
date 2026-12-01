@@ -373,7 +373,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>#</th><th>Fecha</th><th>ID Pac.</th><th>Paciente</th><th>Estudio</th><th>Folio</th><th>Monto</th><th>Estatus pago</th><th>Notas</th><th>Acciones</th></tr>
+            <tr><th>#</th><th>Fecha</th><th>ID Pac. / interno</th><th>Paciente</th><th>Estudio</th><th>Folio</th><th>Monto</th><th>Estatus pago</th><th>Notas</th><th>Acciones</th></tr>
           </thead>
           <tbody id="tbody-estudios"><tr><td colspan="10" class="no-data"><span class="spinner"></span> Cargando desde Firebase…</td></tr></tbody>
         </table>
@@ -410,9 +410,9 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>#</th><th>Fecha</th><th>Paciente</th><th>Tipo PET</th><th>Cotizado</th><th>Pagado</th><th>Participación</th><th>Estatus</th><th>Notas</th><th>Acciones</th></tr>
+            <tr><th>#</th><th>Fecha</th><th>ID interno</th><th>Paciente</th><th>Tipo PET</th><th>Cotizado</th><th>Pagado</th><th>Participación</th><th>Estatus</th><th>Notas</th><th>Acciones</th></tr>
           </thead>
-          <tbody id="tbody-pet"><tr><td colspan="10" class="no-data"><span class="spinner"></span> Cargando desde Firebase…</td></tr></tbody>
+          <tbody id="tbody-pet"><tr><td colspan="11" class="no-data"><span class="spinner"></span> Cargando desde Firebase…</td></tr></tbody>
         </table>
       </div>
       <div class="pagination" id="pag-p"></div>
@@ -446,7 +446,7 @@
     <input type="hidden" id="e-id"/>
     <div class="form-row">
       <div class="form-group"><label>Fecha</label><input type="date" id="e-fecha"/></div>
-      <div class="form-group"><label>ID Paciente (portal)</label><input type="text" id="e-idpac" placeholder="p.ej. 9687214"/></div>
+      <div class="form-group"><label>ID Paciente (portal)</label><input type="text" id="e-idpac" placeholder="Opcional · ID interno automático"/></div>
     </div>
     <div class="form-group"><label>Nombre del paciente</label><input type="text" id="e-nombre" placeholder="Nombre completo"/></div>
     <div class="form-group"><label>Estudio / descripción</label><input type="text" id="e-estudio" placeholder="p.ej. Química sanguínea 27 elementos"/></div>
@@ -507,6 +507,7 @@
   </div>
 </div>
 
+<script src="id-interno.js"></script>
 <script>
 // ══════════════════════════════════════════
 //  FIREBASE CONFIG
@@ -889,11 +890,16 @@ function delPET(docId) {
 // ══════════════════════════════════════════
 //  RENDER – ESTUDIOS
 // ══════════════════════════════════════════
+function identificadorEstudio(r) {
+  return String(r.idpac || '').trim() ||
+    (r.origenSai ? idInternoNumerico('LMP', r.saiId) : idInternoNumerico('POL', r._docId));
+}
+
 function getFilteredE() {
   const q = (document.getElementById('buscar-e')||{value:''}).value.toLowerCase();
   const s = (document.getElementById('fil-est-e')||{value:''}).value;
   return todosEstudiosPolanco().filter(r =>
-    (!q || (r.nombre||'').toLowerCase().includes(q) || (r.estudio||'').toLowerCase().includes(q) || (r.folio||'').toLowerCase().includes(q)) &&
+    (!q || (r.nombre||'').toLowerCase().includes(q) || (r.estudio||'').toLowerCase().includes(q) || (r.folio||'').toLowerCase().includes(q) || identificadorEstudio(r).toLowerCase().includes(q)) &&
     (!s || r.estatus === s)
   );
 }
@@ -909,7 +915,7 @@ function renderEstudios() {
     ? slice.map((r,i) => `<tr>
         <td>${(pageE-1)*PAGE+i+1}</td>
         <td>${escaparCelda(r.fecha||'—')}</td>
-        <td><small>${escaparCelda(r.idpac||'—')}</small></td>
+        <td><small>${escaparCelda(identificadorEstudio(r))}</small></td>
         <td><strong>${escaparCelda(r.nombre||'—')}</strong></td>
         <td>${escaparCelda(r.estudio||'—')}</td>
         <td>${escaparCelda(r.folio||'—')}</td>
@@ -952,6 +958,7 @@ function renderPET() {
     ? slice.map((r,i) => `<tr>
         <td>${(pageP-1)*PAGE+i+1}</td>
         <td>${escaparCelda(r.fecha||'—')}</td>
+        <td><small>${escaparCelda(idInternoNumerico("PET", r._docId))}</small></td>
         <td>${r.nombre?.trim() ? `<strong>${escaparCelda(r.nombre)}</strong>` : '<em style="color:#aaa">Sin nombre</em>'}</td>
         <td><span class="status s-pendiente" style="background:#e8f4fd">${escaparCelda(r.tipo)}</span></td>
         <td>${fmt(r.cotizado)}</td>
@@ -964,7 +971,7 @@ function renderPET() {
           <button class="btn btn-red btn-sm" data-pet-delete="${i}">🗑</button>
         </td>
       </tr>`).join('')
-    : `<tr><td colspan="10" class="no-data">Sin registros PET UNAM que coincidan.</td></tr>`;
+    : `<tr><td colspan="11" class="no-data">Sin registros PET UNAM que coincidan.</td></tr>`;
   tbody.querySelectorAll("[data-pet-edit]").forEach(button => {
     button.addEventListener("click", () => openModal("modal-pet", slice[Number(button.dataset.petEdit)]));
   });
