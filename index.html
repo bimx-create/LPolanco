@@ -285,14 +285,20 @@
       header .dot { animation: none; }
       nav button, .btn, tbody tr { transition: none; }
     }
-  </style>
+  .polanco-logo { display:block; height:auto; object-fit:contain; }
+.polanco-logo-login { width:min(245px,100%); margin:0 auto 20px; }
+.polanco-logo-header { width:clamp(96px,16vw,180px); flex-shrink:0; background:#fff; border-radius:6px; padding:3px 6px; }
+@media (max-width:480px) {
+  header .brand { flex-wrap:wrap; gap:5px 10px; }
+}
+</style>
 </head>
 <body>
 
 <!-- ══════ LOGIN OVERLAY ══════ -->
 <div id="login-overlay">
   <div class="login-box">
-    <div class="login-logo">LMP</div>
+    <img class="polanco-logo polanco-logo-login" src="logo-polanco.png" alt="Laboratorio Médico Polanco">
     <h2>Control de Estudios</h2>
     <p>Laboratorio Médico Polanco · Sanare Salud</p>
     <input type="text" id="login-user" placeholder="Usuario" autocomplete="username"/>
@@ -305,7 +311,7 @@
 <!-- ══════ HEADER ══════ -->
 <header>
   <div class="brand">
-    <div style="width:38px;height:38px;background:var(--orange);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:.85rem;">LMP</div>
+    <img class="polanco-logo polanco-logo-header" src="logo-polanco.png" alt="Laboratorio Médico Polanco">
     <div>
       <span>Control de Estudios</span><br/>
       <small>Laboratorio Médico Polanco · Sanare Salud</small>
