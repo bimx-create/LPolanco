@@ -628,12 +628,13 @@ function estudioSaiVisible(row) {
 
 function actualizarEstudiosSai(rows) {
   estudiosSai = rows;
+  renderPET();
   renderEstudios();
   refreshDashboard();
 }
 
 function todosEstudiosPolanco() {
-  return [...estudios, ...estudiosSai.map(estudioSaiVisible).filter(Boolean)];
+  return [...estudios, ...estudiosSai.map(estudioSaiVisible).filter(row => row && !esPetDeSai(row))];
 }
 
 function escaparCelda(valor) {
@@ -943,11 +944,29 @@ function renderEstudios() {
 // ══════════════════════════════════════════
 //  RENDER – PET
 // ══════════════════════════════════════════
+function esPetDeSai(row) {
+  return /^\s*PET\b/i.test(String(row.estudio || '').normalize('NFKC'));
+}
+
+function todosPetPolanco() {
+  const petSai = estudiosSai.map(estudioSaiVisible)
+    .filter(row => row && esPetDeSai(row))
+    .map(row => ({
+      ...row,
+      tipo: row.estudio.trim(),
+      cotizado: row.monto,
+      pagado: row.estatus === 'Solventado' ? row.monto : null,
+      participacion: null,
+      categoria: 'PET UNAM'
+    }));
+  return [...pets, ...petSai].sort((a, b) => fechaOrden(b) - fechaOrden(a));
+}
+
 function getFilteredP() {
   const q  = (document.getElementById('buscar-p')||{value:''}).value.toLowerCase();
   const s  = (document.getElementById('fil-est-p')||{value:''}).value;
   const tp = (document.getElementById('fil-tipo-p')||{value:''}).value;
-  return pets.filter(r =>
+  return todosPetPolanco().filter(r =>
     (!q  || (r.nombre||'').toLowerCase().includes(q) || (r.notas||'').toLowerCase().includes(q)) &&
     (!s  || r.estatus === s) &&
     (!tp || r.tipo === tp)
@@ -965,7 +984,7 @@ function renderPET() {
     ? slice.map((r,i) => `<tr>
         <td>${(pageP-1)*PAGE+i+1}</td>
         <td>${escaparCelda(r.fecha||'—')}</td>
-        <td><small>${escaparCelda(idInternoNumerico("PET", r._docId))}</small></td>
+        <td><small>${escaparCelda(r.origenSai ? identificadorEstudio(r) : idInternoNumerico("PET", r._docId))}</small></td>
         <td>${r.nombre?.trim() ? `<strong>${escaparCelda(r.nombre)}</strong>` : '<em style="color:#aaa">Sin nombre</em>'}</td>
         <td><span class="status s-pendiente" style="background:#e8f4fd">${escaparCelda(r.tipo)}</span></td>
         <td>${fmt(r.cotizado)}</td>
@@ -974,8 +993,8 @@ function renderPET() {
         <td>${statusBadge(escaparCelda(r.estatus))}</td>
         <td><small>${escaparCelda(r.notas||'')}</small></td>
         <td>
-          <button class="btn btn-blue btn-sm" data-pet-edit="${i}">✏</button>
-          <button class="btn btn-red btn-sm" data-pet-delete="${i}">🗑</button>
+          ${r.origenSai ? '<small>Editar en SAI</small>' : `<button class="btn btn-blue btn-sm" data-pet-edit="${i}">✏</button>
+          <button class="btn btn-red btn-sm" data-pet-delete="${i}">🗑</button>`}
         </td>
       </tr>`).join('')
     : `<tr><td colspan="11" class="no-data">Sin registros PET UNAM que coincidan.</td></tr>`;
@@ -992,13 +1011,14 @@ function renderPET() {
 //  RENDER – DASHBOARD
 // ══════════════════════════════════════════
 function refreshDashboard() {
-  const all = [...todosEstudiosPolanco(), ...pets];
+  const todosPet = todosPetPolanco();
+  const all = [...todosEstudiosPolanco(), ...todosPet];
   document.getElementById('st-total').textContent = all.length;
   document.getElementById('st-solv').textContent  = all.filter(r=>r.estatus==='Solventado').length;
   document.getElementById('st-proc').textContent  = all.filter(r=>r.estatus==='En proceso').length;
   document.getElementById('st-canc').textContent  = all.filter(r=>r.estatus==='Cancelado').length;
   document.getElementById('st-pend').textContent  = all.filter(r=>r.estatus==='Pendiente'||r.estatus==='Pago parcial').length;
-  document.getElementById('st-pet').textContent   = pets.length;
+  document.getElementById('st-pet').textContent   = todosPet.length;
 
   const recientes = [...all].sort((a,b) => fechaOrden(b) - fechaOrden(a)).slice(0,10);
 
@@ -1051,7 +1071,7 @@ function renderPag(id, pages, cur, cb) {
 //  EXPORT CSV
 // ══════════════════════════════════════════
 function exportCSV(tipo) {
-  const data = tipo==='estudios' ? todosEstudiosPolanco() : pets;
+  const data = tipo==='estudios' ? todosEstudiosPolanco() : todosPetPolanco();
   if (!data.length) { alert('No hay datos para exportar.'); return; }
   const cols = ['fecha','nombre','estudio','tipo','folio','monto','cotizado','pagado','participacion','estatus','notas'];
   const rows = [cols.join(','), ...data.map(r=>cols.map(c=>JSON.stringify(r[c]||'')).join(','))];
