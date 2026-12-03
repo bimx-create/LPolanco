@@ -23,7 +23,7 @@
       let cursor;
       for (;;) {
         let query = supabaseClient.from('cotizaciones')
-          .select('id,fecha_infusion,paciente,servicio,monto_del_servicio,sede,folio')
+          .select('id,fecha_infusion,paciente,servicio,monto_del_servicio,sede,folio,kam')
           .eq('marca', 'LMP').order('id', { ascending: true }).limit(pageSize);
         if (cursor !== undefined) query = query.gt('id', cursor);
         const { data, error } = await query.abortSignal(request.signal);
@@ -45,6 +45,7 @@
           fecha: row.fecha_infusion,
           nombre: row.paciente,
           estudio: row.servicio,
+          kam: row.kam,
           monto: row.monto_del_servicio,
           folio: row.folio,
           notas: row.sede ? 'Sede: ' + row.sede : '',

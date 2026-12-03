@@ -12,7 +12,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="Supabaseclient.js"></script>
-<script defer src="lmp-sai.js"></script>
+<script defer src="lmp-sai.js?v=kam"></script>
 
   <style>
     :root {
@@ -380,9 +380,9 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>#</th><th>Fecha</th><th>ID Pac. / interno</th><th>Paciente</th><th>Estudio</th><th>Folio</th><th>Monto</th><th>Estatus pago</th><th>Notas</th><th>Acciones</th></tr>
+            <tr><th>#</th><th>Fecha</th><th>ID Pac. / interno</th><th>Paciente</th><th>Estudio</th><th>KAM</th><th>Folio</th><th>Monto</th><th>Estatus pago</th><th>Notas</th><th>Acciones</th></tr>
           </thead>
-          <tbody id="tbody-estudios"><tr><td colspan="10" class="no-data"><span class="spinner"></span> Cargando desde Firebase…</td></tr></tbody>
+          <tbody id="tbody-estudios"><tr><td colspan="11" class="no-data"><span class="spinner"></span> Cargando desde Firebase…</td></tr></tbody>
         </table>
       </div>
       <div class="pagination" id="pag-e"></div>
@@ -926,6 +926,7 @@ function renderEstudios() {
         <td><small>${escaparCelda(identificadorEstudio(r))}</small></td>
         <td><strong>${escaparCelda(r.nombre||'—')}</strong></td>
         <td>${escaparCelda(r.estudio||'—')}</td>
+        <td>${escaparCelda(r.kam || "—")}</td>
         <td>${escaparCelda(r.folio||'—')}</td>
         <td>${fmt(r.monto)}</td>
         <td>${statusBadge(r.estatus)}</td>
@@ -937,7 +938,7 @@ function renderEstudios() {
           <button class="btn btn-red btn-sm" onclick="delEstudio('${r._docId}')">🗑</button>`}
         </td>
       </tr>`).join('')
-    : `<tr><td colspan="10" class="no-data">Sin registros que coincidan.</td></tr>`;
+    : `<tr><td colspan="11" class="no-data">Sin registros que coincidan.</td></tr>`;
   renderPag('pag-e', pages, pageE, p => { pageE=p; renderEstudios(); });
 }
 
